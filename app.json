@@ -1,0 +1,23 @@
+{
+  "name": "DARK ALONE X-MD V5.2 — Multi-User Bot Base",
+  "description": "Ultra-Fast Multi-User WhatsApp Bot Engine with Single-File Config (bot.settings.js), Dual Button & Number Reply UI, Standalone Alive, AI, Search, Downloader, Fun, Converter, Auto Channel Join/React & Auto Group Join.",
+  "keywords": ["whatsapp", "bot", "baileys", "multi-user", "heroku"],
+  "stack": "heroku-24",
+  "env": {
+    "MONGO_URI": {
+      "description": "MongoDB Atlas URI (Required so connected user sessions survive Heroku restarts)",
+      "required": true
+    },
+    "OWNER_NUMBER": {
+      "description": "Optional override for Primary Owner Number (already configurable in bot.settings.js)",
+      "value": "94714768679",
+      "required": false
+    }
+  },
+  "formation": {
+    "web": {
+      "quantity": 1,
+      "size": "eco"
+    }
+  }
+}

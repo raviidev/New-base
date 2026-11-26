@@ -1,0 +1,37 @@
+{
+  "name": "dark-alone-xmd",
+  "version": "5.2.0",
+  "description": "Ultra-Fast Multi-User WhatsApp Bot Base — Single-File Master Config (bot.settings.js), Standalone Alive, AI, Search, Downloader, Converter, Fun & Dual Button+Number Engine (Heroku Optimized)",
+  "main": "index.js",
+  "scripts": {
+    "start": "node --max-old-space-size=460 index.js",
+    "dev": "node index.js"
+  },
+  "dependencies": {
+    "axios": "^1.7.9",
+    "baileys": "npm:baileys-xpro",
+    "dotenv": "^16.4.5",
+    "express": "^4.19.2",
+    "form-data": "^4.0.1",
+    "fs-extra": "^11.2.0",
+    "moment-timezone": "^0.5.46",
+    "mongoose": "^8.8.4",
+    "pino": "^9.5.0",
+    "yt-search": "^2.12.1"
+  },
+  "engines": {
+    "node": ">=20.0.0"
+  },
+  "keywords": [
+    "whatsapp",
+    "multi-user",
+    "baileys",
+    "interactive-buttons",
+    "auto-channel-react",
+    "auto-group-join",
+    "heroku",
+    "dark-alone"
+  ],
+  "author": "B.G.P Akarshana",
+  "license": "MIT"
+}
