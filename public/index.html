@@ -1,0 +1,256 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>DARK ALONE X-MD | Multi-User Pairing Hub</title>
+  <style>
+    :root {
+      --bg: #05070b;
+      --card: rgba(13, 18, 26, 0.8);
+      --surface: rgba(255, 255, 255, 0.035);
+      --border: rgba(0, 229, 255, 0.22);
+      --accent: #00e5ff;
+      --accent-glow: rgba(0, 229, 255, 0.34);
+      --danger: #ff4769;
+      --ok: #00ff9d;
+      --text: #eaf6ff;
+      --muted: #8aa0b8;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', system-ui, -apple-system, sans-serif; }
+    body {
+      min-height: 100vh;
+      background: radial-gradient(circle at 50% -10%, rgba(0, 229, 255, 0.15), var(--bg) 56%);
+      background-color: var(--bg);
+      color: var(--text);
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+      padding: 24px 16px;
+    }
+    #preloader {
+      position: fixed; inset: 0; background: #040609; z-index: 9999;
+      display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 14px;
+      transition: opacity 0.4s ease;
+    }
+    .spinner {
+      width: 46px; height: 46px; border-radius: 50%;
+      border: 3px solid rgba(0,229,255,0.16); border-top-color: var(--accent);
+      animation: spin 0.75s linear infinite; box-shadow: 0 0 22px var(--accent-glow);
+    }
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    .card {
+      width: 100%; max-width: 460px;
+      background: var(--card); backdrop-filter: blur(18px);
+      border: 1px solid var(--border); border-radius: 22px; padding: 28px 24px;
+      box-shadow: 0 0 46px rgba(0, 229, 255, 0.08);
+    }
+    .pill {
+      display: inline-block; font-size: 11px; letter-spacing: 1.4px; color: var(--accent);
+      border: 1px solid var(--border); padding: 4px 12px; border-radius: 999px; margin-bottom: 12px;
+    }
+    h1 { font-size: 25px; letter-spacing: 0.9px; margin-bottom: 6px; }
+    .sub { font-size: 13px; color: var(--muted); margin-bottom: 20px; line-height: 1.5; }
+
+    .stats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin-bottom: 20px; }
+    .stat {
+      background: var(--surface); border: 1px solid rgba(255,255,255,0.06);
+      border-radius: 12px; padding: 10px 6px; text-align: center;
+    }
+    .stat b { display: block; color: var(--accent); font-size: 14px; }
+    .stat span { font-size: 10px; color: var(--muted); text-transform: uppercase; letter-spacing: 0.6px; }
+
+    label { display: block; font-size: 11px; color: var(--muted); text-transform: uppercase; letter-spacing: 0.8px; margin-bottom: 6px; }
+    input {
+      width: 100%; padding: 14px 16px; border-radius: 12px; border: 1px solid var(--border);
+      background: rgba(0, 0, 0, 0.5); color: var(--text); font-size: 15px; outline: none;
+    }
+    input:focus { border-color: var(--accent); box-shadow: 0 0 14px var(--accent-glow); }
+
+    .btn {
+      width: 100%; padding: 14px; border-radius: 12px; border: none; cursor: pointer;
+      background: linear-gradient(135deg, var(--accent), #0077ff); color: #031018;
+      font-weight: 800; font-size: 13.5px; letter-spacing: 0.8px; margin-top: 12px;
+      transition: transform 0.15s;
+    }
+    .btn:active { transform: scale(0.985); }
+    .btn:disabled { opacity: 0.55; cursor: not-allowed; }
+    .btn-danger {
+      background: rgba(255, 71, 105, 0.12); color: var(--danger);
+      border: 1px solid rgba(255, 71, 105, 0.35);
+    }
+
+    .code-box {
+      display: none; margin-top: 18px; padding: 18px; border-radius: 14px; text-align: center;
+      background: rgba(0, 229, 255, 0.07); border: 1px dashed var(--accent);
+    }
+    .pair-code {
+      font-size: 29px; font-weight: 900; letter-spacing: 5px; color: var(--accent);
+      margin: 8px 0 10px; text-shadow: 0 0 18px var(--accent-glow); cursor: pointer;
+    }
+    .status-line { font-size: 12.5px; color: var(--muted); line-height: 1.45; }
+    .ok { color: var(--ok) !important; font-weight: 600; }
+    .err { color: var(--danger) !important; font-weight: 600; }
+
+    .toast {
+      position: fixed; bottom: 20px; right: 20px; background: #0c1622;
+      border: 1px solid var(--accent); color: var(--text); padding: 12px 16px;
+      border-radius: 12px; font-size: 13px; box-shadow: 0 0 24px var(--accent-glow);
+      display: none; z-index: 9000;
+    }
+    footer {
+      margin-top: 22px; font-size: 11px; letter-spacing: 1.5px; color: var(--muted);
+      cursor: pointer; user-select: none; opacity: 0.85; text-align: center;
+    }
+    @media (max-width: 440px) {
+      .stats { grid-template-columns: repeat(2, 1fr); }
+    }
+  </style>
+</head>
+<body>
+  <div id="preloader">
+    <div class="spinner"></div>
+    <div style="font-size:11px;letter-spacing:2.4px;color:var(--accent);">INITIALIZING ENGINE...</div>
+  </div>
+
+  <div class="card">
+    <div class="pill" id="verPill">⚡ MULTI-USER V5.2 • DUAL BUTTON + NUMBER</div>
+    <h1 id="heroTitle">DARK ALONE X-MD</h1>
+    <p class="sub">Enter your WhatsApp number with country code (no +) to link your multi-device session instantly.</p>
+
+    <div class="stats">
+      <div class="stat"><b id="s-pool">--</b><span>Sessions</span></div>
+      <div class="stat"><b id="s-ram">--</b><span>RAM</span></div>
+      <div class="stat"><b id="s-cmds">--</b><span>Commands</span></div>
+      <div class="stat"><b id="s-db">--</b><span>Storage</span></div>
+    </div>
+
+    <label>WhatsApp Number (Country Code + Number)</label>
+    <input id="phone" type="tel" placeholder="e.g. 94714768679" autocomplete="off" />
+
+    <button class="btn" id="pairBtn" onclick="requestPair()">GET PAIRING CODE</button>
+    <button class="btn btn-danger" onclick="unlinkNumber()">DISCONNECT MY SESSION</button>
+
+    <div class="code-box" id="codeBox">
+      <div style="font-size:11px;letter-spacing:1px;color:var(--muted);">TAP CODE TO COPY • WHATSAPP ➔ LINKED DEVICES</div>
+      <div class="pair-code" id="pairCode" onclick="copyCode()">---- ----</div>
+      <div class="status-line" id="pairStatus">Waiting for WhatsApp confirmation...</div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast"></div>
+  <footer id="devCredit">DEVELOPED BY B.G.P AKARSHANA</footer>
+
+  <script>
+    let sse = null;
+
+    function showToast(msg) {
+      const t = document.getElementById('toast');
+      t.textContent = msg;
+      t.style.display = 'block';
+      clearTimeout(t._tm);
+      t._tm = setTimeout(() => { t.style.display = 'none'; }, 3400);
+    }
+
+    function applyAccent(hex) {
+      if (!hex || !/^#[0-9a-f]{6}$/i.test(hex)) return;
+      document.documentElement.style.setProperty('--accent', hex);
+    }
+
+    window.addEventListener('load', () => {
+      const p = document.getElementById('preloader');
+      p.style.opacity = '0';
+      setTimeout(() => p.remove(), 400);
+      loadStats();
+      setInterval(loadStats, 15000);
+    });
+
+    async function loadStats() {
+      try {
+        const d = await (await fetch('/api/stats')).json();
+        if (!d.ok) return;
+        document.getElementById('heroTitle').textContent = d.botName;
+        document.getElementById('verPill').textContent = `⚡ MULTI-USER V${d.version} • ${(d.defaultMenuStyle || 'both').toUpperCase()} MODE`;
+        document.getElementById('s-pool').textContent = `${d.activeSessions}/${d.maxSessions}`;
+        document.getElementById('s-ram').textContent = `${d.ram.rssMB}MB`;
+        document.getElementById('s-cmds').textContent = d.commands;
+        document.getElementById('s-db').textContent = d.dbMode === 'MongoDB' ? 'Atlas' : 'Local';
+        applyAccent(d.themeAccent);
+      } catch {}
+    }
+
+    async function requestPair() {
+      const num = document.getElementById('phone').value.replace(/[^0-9]/g, '');
+      const btn = document.getElementById('pairBtn');
+      const box = document.getElementById('codeBox');
+      const codeEl = document.getElementById('pairCode');
+      const statusEl = document.getElementById('pairStatus');
+      if (num.length < 7) return showToast('Enter a valid number with country code!');
+
+      btn.disabled = true; btn.textContent = 'GENERATING PAIRING CODE...';
+      box.style.display = 'block';
+      codeEl.textContent = '...';
+      statusEl.className = 'status-line';
+      statusEl.textContent = 'Connecting to WhatsApp servers...';
+
+      if (sse) sse.close();
+      sse = new EventSource(`/api/pair/stream/${num}`);
+      sse.onmessage = (ev) => {
+        const msg = JSON.parse(ev.data);
+        if (msg.event === 'connected') {
+          statusEl.className = 'status-line ok';
+          statusEl.textContent = '✅ CONNECTED! Check WhatsApp & send .menu';
+          showToast('WhatsApp linked successfully!');
+          loadStats();
+          sse.close();
+        }
+      };
+
+      try {
+        const res = await fetch('/api/pair', {
+          method: 'POST', headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ number: num })
+        });
+        const data = await res.json();
+        if (!data.ok) throw new Error(data.error);
+        codeEl.textContent = data.code || 'LINKED';
+        statusEl.textContent = 'Enter in WhatsApp ➔ Linked Devices ➔ Link with phone number';
+      } catch (e) {
+        codeEl.textContent = 'ERROR';
+        statusEl.className = 'status-line err';
+        statusEl.textContent = e.message;
+      } finally {
+        btn.disabled = false; btn.textContent = 'GET PAIRING CODE';
+      }
+    }
+
+    function copyCode() {
+      const txt = document.getElementById('pairCode').textContent.replace(/-/g, '').trim();
+      navigator.clipboard?.writeText(txt);
+      showToast('Pairing code copied!');
+    }
+
+    async function unlinkNumber() {
+      const num = document.getElementById('phone').value.replace(/[^0-9]/g, '');
+      if (num.length < 7) return showToast('Enter your connected number first.');
+      const d = await (await fetch('/api/disconnect', {
+        method: 'POST', headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ number: num })
+      })).json();
+      showToast(d.ok ? d.message : d.error);
+      loadStats();
+    }
+
+    // Hidden triple-tap developer gesture
+    let taps = 0, tapTimer;
+    document.getElementById('devCredit').addEventListener('click', () => {
+      taps++;
+      clearTimeout(tapTimer);
+      if (taps >= 3) {
+        taps = 0;
+        window.location.href = 'mailto:bgpakarshana@gmail.com?subject=DARK%20ALONE%20X-MD%20Support';
+      }
+      tapTimer = setTimeout(() => { taps = 0; }, 700);
+    });
+  </script>
+</body>
+</html>
