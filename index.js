@@ -140,7 +140,7 @@ process.on('SIGINT', () => triggerGracefulRestart('SIGINT', cleanExit));
   loadPlugins();
   startGuardian(cleanExit);
 
-  app.listen(config.PORT, () => {
+  app.listen(config.PORT, '0.0.0.0', () => {
     console.log(`[SERVER] Live on port ${config.PORT} | Style: ${config.DEFAULTS.menuStyle.toUpperCase()} | AutoCh: ${config.AUTO_CHANNEL_JOIN} | AutoGp: ${config.AUTO_GROUP_JOIN}`);
   });
 
